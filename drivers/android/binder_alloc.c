@@ -360,6 +360,7 @@ static bool debug_low_async_space_locked(struct binder_alloc *alloc, int pid)
 			     "%d: pid %d spamming oneway? %zd buffers allocated for a total size of %zd\n",
 			      alloc->pid, pid, num_buffers, total_alloc_size);
 		if (!alloc->oneway_spam_detected) {
+			trace_android_vh_binder_alloc(alloc, pid);
 			alloc->oneway_spam_detected = true;
 			return true;
 		}
