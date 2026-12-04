@@ -188,6 +188,9 @@ DECLARE_HOOK(android_vh_mm_vip_alloc_harder_stat,
 DECLARE_HOOK(android_vh_ra_tuning_max_page,
 	TP_PROTO(struct readahead_control *ractl, unsigned long *max_pages),
 	TP_ARGS(ractl, max_pages));
+DECLARE_HOOK(android_vh_watermark_scale_factor,
+	TP_PROTO(int *watermark_scale_factor),
+	TP_ARGS(watermark_scale_factor));
 #endif /* _TRACE_HOOK_MM_H */
 
 /* This part must be outside protection */
