@@ -117,6 +117,13 @@ DECLARE_HOOK(android_vh_binder_free_buf,
 	TP_PROTO(struct binder_proc *proc, struct binder_thread *thread,
 		struct binder_buffer *buffer),
 	TP_ARGS(proc, thread, buffer));
+struct binder_alloc;
+DECLARE_HOOK(android_vh_binder_alloc,
+	TP_PROTO(struct binder_alloc *alloc, int pid),
+	TP_ARGS(alloc, pid));
+DECLARE_HOOK(android_vh_binder_ioctl,
+	TP_PROTO(unsigned int cmd, int *ret),
+	TP_ARGS(cmd, ret));
 
 #endif /* _TRACE_HOOK_BINDER_H */
 /* This part must be outside protection */

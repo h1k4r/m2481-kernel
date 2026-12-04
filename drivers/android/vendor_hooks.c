@@ -348,3 +348,16 @@ EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_mm_compaction_begin);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_mm_compaction_end);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_bus_iommu_probe);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_filemap_get_folio);
+
+/* Meizu M2481 vendor hook exports for 100% KMI compatibility */
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_extfrag_for_order);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_memcg_filepages_protect);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_memcg_protect_lru_gen_add_folio);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_mm_vip_alloc_harder);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_mm_vip_alloc_harder_stat);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_mm_vip_kvmalloc);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_ra_tuning_max_page);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_tune_watermark_ratio);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_binder_alloc);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_binder_ioctl);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_smartzram_tune_swappiness);

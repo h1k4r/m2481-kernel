@@ -169,6 +169,25 @@ DECLARE_HOOK(android_vh_mm_alloc_pages_may_oom_exit,
 DECLARE_HOOK(android_vh_adjust_kvmalloc_flags,
 	TP_PROTO(unsigned int order, gfp_t *alloc_flags),
 	TP_ARGS(order, alloc_flags));
+struct readahead_control;
+DECLARE_HOOK(android_vh_extfrag_for_order,
+	TP_PROTO(void *info, struct zone *zone, unsigned int order),
+	TP_ARGS(info, zone, order));
+DECLARE_HOOK(android_vh_tune_watermark_ratio,
+	TP_PROTO(unsigned int *low_high_wm_ratio),
+	TP_ARGS(low_high_wm_ratio));
+DECLARE_HOOK(android_vh_mm_vip_alloc_harder,
+	TP_PROTO(gfp_t gfp_mask, unsigned int *alloc_flags, int *vip_promote),
+	TP_ARGS(gfp_mask, alloc_flags, vip_promote));
+DECLARE_HOOK(android_vh_mm_vip_kvmalloc,
+	TP_PROTO(gfp_t *flags),
+	TP_ARGS(flags));
+DECLARE_HOOK(android_vh_mm_vip_alloc_harder_stat,
+	TP_PROTO(unsigned int alloc_flags, unsigned long alloc_start, unsigned int order),
+	TP_ARGS(alloc_flags, alloc_start, order));
+DECLARE_HOOK(android_vh_ra_tuning_max_page,
+	TP_PROTO(struct readahead_control *ractl, unsigned long *max_pages),
+	TP_ARGS(ractl, max_pages));
 #endif /* _TRACE_HOOK_MM_H */
 
 /* This part must be outside protection */
