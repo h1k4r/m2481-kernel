@@ -1,0 +1,14 @@
+name: m2481 tools
+on: [push, pull_request]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/m2481
+            android/m2481
+      - run: python3 -m py_compile scripts/m2481/*.py
+      - run: bash -n scripts/m2481/build_m2481_boot.sh
+      - run: sudo apt-get install -y -qq shellcheck && shellcheck -S warning scripts/m2481/*.sh || true
