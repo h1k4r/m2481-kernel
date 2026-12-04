@@ -5565,6 +5565,9 @@ static int binder_ioctl_get_extended_error(struct binder_thread *thread,
 	return 0;
 }
 
+int (*wait_spam_info)(void __user *ubuf);
+EXPORT_SYMBOL_GPL(wait_spam_info);
+
 static long binder_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 {
 	int ret;
@@ -5588,6 +5591,17 @@ static long binder_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 	if (thread == NULL) {
 		ret = -ENOMEM;
 		goto err;
+	}
+
+	trace_android_vh_binder_ioctl(cmd, &ret);
+	if (ret == 1) {
+		if (wait_spam_info) {
+			ret = wait_spam_info(ubuf);
+			if (ret < 0)
+				goto err;
+			ret = 0;
+			goto err;
+		}
 	}
 
 	switch (cmd) {
