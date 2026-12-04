@@ -15,6 +15,10 @@ This is a *clean* baseline: no root, no hiding logic.
 | `m2481-flyme-12.7` | 12.7 | 12.6 + deltas required by 12.7 |
 
 Each branch is a plain series of commits on top of the upstream base.
+Flyme 12.7 note: `config`, `abi` list and `Module.symvers.stock` are still the Flyme 12.6 baseline
+(only one extra hook, `android_vh_watermark_scale_factor`, is added on this branch). Re-extract them
+from a stock 12.7 boot image for an exact match. Use a stock 12.7 `boot.img` for repacking.
+
 Use `git log 0d8921531..` / `git format-patch 0d8921531` to export.
 
 ## Layout of the m2481 additions
