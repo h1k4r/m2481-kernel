@@ -79,6 +79,7 @@ for name, expected in targets:
 traceiter_targets = [
     ('__traceiter_android_vh_extfrag_for_order', 0x55DDC73D),
     ('__traceiter_android_vh_tune_watermark_ratio', 0xD25B6965),
+    ('__traceiter_android_vh_watermark_scale_factor', 0xC2E31966),  # Flyme 12.7
     ('__traceiter_android_vh_mm_vip_alloc_harder', 0xFAB75373),
     ('__traceiter_android_vh_mm_vip_kvmalloc', 0xD25B6965),
     ('__traceiter_android_vh_mm_vip_alloc_harder_stat', 0x82360994),
