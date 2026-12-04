@@ -217,6 +217,9 @@ static inline void lru_gen_update_size(struct lruvec *lruvec, struct folio *foli
 	VM_WARN_ON_ONCE(lru_gen_is_active(lruvec, old_gen) && !lru_gen_is_active(lruvec, new_gen));
 }
 
+void memcg_protect_lru_gen_add_folio(int type, struct lru_gen_folio *lrugen,
+				     struct lruvec *lruvec, unsigned long *seq);
+
 static inline bool lru_gen_add_folio(struct lruvec *lruvec, struct folio *folio, bool reclaiming)
 {
 	unsigned long seq;
@@ -248,6 +251,7 @@ static inline bool lru_gen_add_folio(struct lruvec *lruvec, struct folio *folio,
 	else
 		seq = lrugen->min_seq[type];
 
+	memcg_protect_lru_gen_add_folio(type, lrugen, lruvec, &seq);
 	gen = lru_gen_from_seq(seq);
 	flags = (gen + 1UL) << LRU_GEN_PGOFF;
 	/* see the comment on MIN_NR_GENS about PG_active */
