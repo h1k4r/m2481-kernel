@@ -1238,3 +1238,5 @@ static int __init wakeup_sources_debugfs_init(void)
 }
 
 postcore_initcall(wakeup_sources_debugfs_init);
+
+EXPORT_SYMBOL_GPL(pm_system_irq_wakeup);

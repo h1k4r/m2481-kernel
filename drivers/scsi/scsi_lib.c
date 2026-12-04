@@ -262,6 +262,14 @@ int scsi_execute_cmd(struct scsi_device *sdev, const unsigned char *cmd,
 	return ret;
 }
 EXPORT_SYMBOL(scsi_execute_cmd);
+int scsi_execute_cmd_len(struct scsi_device *sdev, const unsigned char *cmd,
+			 blk_opf_t opf, void *buffer, unsigned int bufflen,
+			 int timeout, int retries,
+			 const struct scsi_exec_args *args, int cmd_len)
+{
+	return scsi_execute_cmd(sdev, cmd, opf, buffer, bufflen, timeout, retries, args);
+}
+EXPORT_SYMBOL(scsi_execute_cmd_len);
 
 /*
  * Wake up the error handler if necessary. Avoid as follows that the error
