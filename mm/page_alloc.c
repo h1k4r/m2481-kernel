@@ -4957,6 +4957,13 @@ gfp_to_alloc_flags(gfp_t gfp_mask)
 		alloc_flags &= ~ALLOC_CPUSET;
 	} else if (unlikely(rt_task(current)) && in_task())
 		alloc_flags |= ALLOC_HARDER;
+	else {
+		int vip_promote = 0;
+
+		trace_android_vh_mm_vip_alloc_harder(gfp_mask, &alloc_flags, &vip_promote);
+		if (vip_promote)
+			alloc_flags |= ALLOC_HARDER;
+	}
 
 	alloc_flags = gfp_to_alloc_flags_cma(gfp_mask, alloc_flags);
 
@@ -5193,6 +5200,8 @@ restart:
 	page = get_page_from_freelist(gfp_mask, order, alloc_flags, ac);
 	if (page)
 		goto got_pg;
+
+	trace_android_vh_mm_vip_alloc_harder_stat(alloc_flags, alloc_start, order);
 
 	/*
 	 * For costly allocations, try direct compaction first, as it's likely
@@ -8856,6 +8865,7 @@ static void __setup_per_zone_wmarks(void)
 	unsigned long lowmem_pages = 0;
 	struct zone *zone;
 	unsigned long flags;
+	unsigned int low_high_wm_ratio = 1;
 
 	/* Calculate total number of !ZONE_HIGHMEM pages */
 	for_each_zone(zone) {
@@ -8902,8 +8912,16 @@ static void __setup_per_zone_wmarks(void)
 				      watermark_scale_factor, 10000));
 
 		zone->watermark_boost = 0;
-		zone->_watermark[WMARK_LOW]  = min_wmark_pages(zone) + tmp;
-		zone->_watermark[WMARK_HIGH] = low_wmark_pages(zone) + tmp;
+		trace_android_vh_tune_watermark_ratio(&low_high_wm_ratio);
+		if (low_high_wm_ratio != 1) {
+			zone->_watermark[WMARK_LOW] = min_wmark_pages(zone) +
+				(2 * tmp * low_high_wm_ratio) / (low_high_wm_ratio + 1);
+			zone->_watermark[WMARK_HIGH] = low_wmark_pages(zone) +
+				(2 * tmp) / (low_high_wm_ratio + 1);
+		} else {
+			zone->_watermark[WMARK_LOW]  = min_wmark_pages(zone) + tmp;
+			zone->_watermark[WMARK_HIGH] = low_wmark_pages(zone) + tmp;
+		}
 		zone->_watermark[WMARK_PROMO] = high_wmark_pages(zone) + tmp;
 
 		spin_unlock_irqrestore(&zone->lock, flags);

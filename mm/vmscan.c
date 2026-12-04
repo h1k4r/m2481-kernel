@@ -1040,6 +1040,13 @@ out:
 	return freed;
 }
 
+/*
+ * Vendor module mz_kshrink_slabd resolves shrink_slab via kallsyms and calls it
+ * indirectly; keep it address-taken so the KCFI type id preamble is emitted.
+ */
+static unsigned long (*const shrink_slab_kcfi_ref)(gfp_t, int, struct mem_cgroup *, int)
+	__used = shrink_slab;
+
 static void drop_slab_node(int nid)
 {
 	unsigned long freed;
@@ -2485,7 +2492,7 @@ static int current_may_throttle(void)
  * shrink_inactive_list() is a helper for shrink_node().  It returns the number
  * of reclaimed pages
  */
-static unsigned long shrink_inactive_list(unsigned long nr_to_scan,
+unsigned long shrink_inactive_list(unsigned long nr_to_scan,
 		struct lruvec *lruvec, struct scan_control *sc,
 		enum lru_list lru)
 {
@@ -2605,7 +2612,7 @@ static unsigned long shrink_inactive_list(unsigned long nr_to_scan,
  * The downside is that we have to touch folio->_refcount against each folio.
  * But we had to alter folio->flags anyway.
  */
-static void shrink_active_list(unsigned long nr_to_scan,
+void shrink_active_list(unsigned long nr_to_scan,
 			       struct lruvec *lruvec,
 			       struct scan_control *sc,
 			       enum lru_list lru)
@@ -2759,7 +2766,7 @@ unsigned long reclaim_pages(struct list_head *folio_list)
 	return nr_reclaimed;
 }
 
-static unsigned long shrink_list(enum lru_list lru, unsigned long nr_to_scan,
+unsigned long shrink_list(enum lru_list lru, unsigned long nr_to_scan,
 				 struct lruvec *lruvec, struct scan_control *sc)
 {
 	if (is_active_lru(lru)) {
@@ -3042,7 +3049,7 @@ static void get_scan_count(struct lruvec *lruvec, struct scan_control *sc,
 	fraction[1] = fp;
 	denominator = ap + fp;
 out:
-	trace_android_vh_tune_scan_type(&scan_balance);
+	trace_android_vh_tune_scan_type((char *)&scan_balance);
 	for_each_evictable_lru(lru) {
 		int file = is_file_lru(lru);
 		unsigned long lruvec_size;
@@ -3234,6 +3241,7 @@ static int get_swappiness(struct lruvec *lruvec, struct scan_control *sc)
 
 	swappiness = mem_cgroup_swappiness(memcg);
 	trace_android_vh_tune_swappiness(&swappiness);
+	trace_android_vh_smartzram_tune_swappiness(&swappiness);
 
 	return swappiness;
 }
@@ -4825,10 +4833,17 @@ static int lru_gen_memcg_seg(struct lruvec *lruvec)
  *                          the eviction
  ******************************************************************************/
 
+void memcg_protect_lru_gen_add_folio(int type, struct lru_gen_folio *lrugen,
+				     struct lruvec *lruvec, unsigned long *seq)
+{
+	trace_android_vh_memcg_protect_lru_gen_add_folio(type, lrugen, lruvec, seq);
+}
+
 static bool sort_folio(struct lruvec *lruvec, struct folio *folio, struct scan_control *sc,
 		       int tier_idx)
 {
 	bool success;
+	bool bypass = false;
 	int gen = folio_lru_gen(folio);
 	int type = folio_is_file_lru(folio);
 	int zone = folio_zonenum(folio);
@@ -4887,6 +4902,13 @@ static bool sort_folio(struct lruvec *lruvec, struct folio *folio, struct scan_c
 	if (folio_test_locked(folio) || folio_test_writeback(folio) ||
 	    (type == LRU_GEN_FILE && folio_test_dirty(folio))) {
 		gen = folio_inc_gen(lruvec, folio, true);
+		list_move(&folio->lru, &lrugen->folios[gen][type][zone]);
+		return true;
+	}
+
+	trace_android_vh_memcg_filepages_protect(lruvec, type, &bypass);
+	if (bypass && gen == lru_gen_from_seq(lrugen->min_seq[type])) {
+		gen = folio_inc_gen(lruvec, folio, false);
 		list_move(&folio->lru, &lrugen->folios[gen][type][zone]);
 		return true;
 	}
@@ -5366,6 +5388,11 @@ static int shrink_one(struct lruvec *lruvec, struct scan_control *sc)
 	int seg = lru_gen_memcg_seg(lruvec);
 	struct mem_cgroup *memcg = lruvec_memcg(lruvec);
 	struct pglist_data *pgdat = lruvec_pgdat(lruvec);
+	bool skip = false;
+
+	trace_android_vh_shrink_node_memcgs(memcg, &skip);
+	if (skip)
+		return MEMCG_LRU_YOUNG;
 
 	/* see the comment on MEMCG_NR_GENS */
 	if (!lruvec_is_sizable(lruvec, sc))
@@ -8189,3 +8216,9 @@ void check_move_unevictable_folios(struct folio_batch *fbatch)
 	}
 }
 EXPORT_SYMBOL_GPL(check_move_unevictable_folios);
+
+EXPORT_SYMBOL_GPL(shrink_inactive_list);
+EXPORT_SYMBOL_GPL(shrink_active_list);
+EXPORT_SYMBOL_GPL(shrink_list);
+EXPORT_SYMBOL_GPL(reclaim_pages);
+EXPORT_TRACEPOINT_SYMBOL_GPL(mm_vmscan_kswapd_wake);
